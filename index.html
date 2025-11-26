@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏦 SD Bank – Corporate Portal</title>
+    <style>
+        :root {
+            --bg-color: #1e1e1e;
+            --card-color: #2c2c2c;
+            --accent-color: #0078d7;
+            --text-color: #ffffff;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #d32f2f;
+            --info-color: #17a2b8;
+            --secondary-color: #3a3a3a;
+            --purple-color: #6f42c1;
+            --teal-color: #20c997;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: var(--card-color);
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--accent-color);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            border-radius: 5px;
+            border: none;
+            font-size: 16px;
+        }
+
+        input, select {
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            border: 1px solid #444;
+        }
+
+        button {
+            background-color: var(--accent-color);
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            margin-top: 5px;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+        }
+
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: #333;
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+        }
+
+        .btn-info {
+            background-color: var(--info-color);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-color);
+        }
+
+        .btn-purple {
+            background-color: var(--purple-color);
+        }
+
+        .btn-teal {
+            background-color: var(--teal-color);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .operations {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: var(--card-color);
+            padding: 20px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close {
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-color);
+        }
+
+        .transfer-form .form-group {
+            margin-bottom: 15px;
+        }
+
+        .statement {
+            background-color: var(--secondary-color);
+            padding: 15px;
+            border-radius: 5px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+
+        .statement-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #444;
+            font-family: monospace;
+        }
+
+        .statement-item:last-child {
+            border-bottom: none;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        .alert-success {
+            background-color: rgba(40, 167, 69, 0.2);
+            border: 1px solid var(--success-color);
+        }
+
+        .alert-error {
+            background-color: rgba(211, 47, 47, 0.2);
+            border: 1px solid var(--danger-color);
+        }
+
+        .alert-warning {
+            background-color: rgba(255, 193, 7, 0.2);
+            border: 1px solid var(--warning-color);
+            color: #333;
+        }
+
+        .alert-info {
+            background-color: rgba(23, 162, 184, 0.2);
+            border: 1px solid var(--info-color);
+        }
+
+        #alert-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 300px;
+            z-index: 9999;
+        }
+
+        @media (max-width: 600px) {
+            .operations {
+                grid-template-columns: 1fr;
+            }
+            
+            #alert-container {
+                width: 90%;
+                left: 5%;
+                right: 5%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login/Register Screen -->
+    <div id="login-container" class="container">
+        <h1>🏦 SD BANK – LOGIN / REGISTER</h1>
+        
+        <div class="form-group">
+            <label for="userid">User ID:</label>
+            <input type="text" id="userid" placeholder="Enter your User ID">
+        </div>
+        
+        <div class="form-group">
+            <label for="password">Password:</label>
+            <input type="password" id="password" placeholder="Enter your password">
+        </div>
+        
+        <button id="login-btn">Login</button>
+        <button id="register-btn" class="btn-secondary">Register</button>
+    </div>
+
+    <!-- Bank Operations Screen -->
+    <div id="bank-container" class="container hidden">
+        <h1>🏦 SD BANK – ACCOUNT MANAGEMENT</h1>
+        
+        <div class="form-group">
+            <label for="account-name">Account Name:</label>
+            <input type="text" id="account-name" placeholder="Enter account name">
+        </div>
+        
+        <div class="form-group">
+            <label for="account-type">Account Type:</label>
+            <select id="account-type">
+                <option value="Savings">Savings</option>
+                <option value="Fixed">Fixed</option>
+                <option value="Current">Current</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="amount">Amount (₹):</label>
+            <input type="number" id="amount" placeholder="Enter amount">
+        </div>
+        
+        <div class="operations">
+            <button id="create-account-btn">Create Account</button>
+            <button id="deposit-btn" class="btn-success">Deposit</button>
+            <button id="withdraw-btn" class="btn-warning">Withdraw</button>
+            <button id="transfer-btn" class="btn-purple">Transfer</button>
+            <button id="balance-btn" class="btn-info">Check Balance</button>
+            <button id="statement-btn" class="btn-teal">Mini Statement</button>
+            <button id="interest-btn" class="btn-purple">Apply Interest</button>
+            <button id="logout-btn" class="btn-danger">Logout</button>
+        </div>
+    </div>
+
+    <!-- Transfer Modal -->
+    <div id="transfer-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>💸 Transfer Money</h2>
+                <span class="close">&times;</span>
+            </div>
+            
+            <div class="transfer-form">
+                <div class="form-group">
+                    <label for="sender-account">Sender Account Name:</label>
+                    <input type="text" id="sender-account" placeholder="Enter sender account name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="receiver-userid">Receiver User ID:</label>
+                    <input type="text" id="receiver-userid" placeholder="Enter receiver user ID">
+                </div>
+                
+                <div class="form-group">
+                    <label for="receiver-account">Receiver Account Name:</label>
+                    <input type="text" id="receiver-account" placeholder="Enter receiver account name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="transfer-amount">Amount (₹):</label>
+                    <input type="number" id="transfer-amount" placeholder="Enter amount to transfer">
+                </div>
+                
+                <button id="confirm-transfer-btn" class="btn-success">Confirm Transfer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Container -->
+    <div id="alert-container"></div>
+
+    <script>
+        // Initialize accounts data with your sample data
+        let accountsData = {
+            "dhivya": {
+                "balance": 48000.0
+            },
+            "1234": {
+                "password": "sam",
+                "accounts": {
+                    "sam": {
+                        "type": "Savings",
+                        "balance": 20000.0,
+                        "history": [
+                            "2025-11-08 18:05:04 | Account created with ₹12000.00",
+                            "2025-11-08 19:36:42 | Received ₹8000.0 from 1701/dhivya"
+                        ]
+                    }
+                }
+            },
+            "sam": {
+                "pin": "1701",
+                "balance": 12000,
+                "history": [
+                    "2025-11-08 18:24:22 | Deposited ₹12000"
+                ]
+            },
+            "1701": {
+                "password": "dhivya",
+                "accounts": {
+                    "dhivya": {
+                        "type": "Savings",
+                        "balance": 16000.0,
+                        "history": [
+                            "2025-11-08 19:10:50 | Account created with ₹12000.00",
+                            "2025-11-08 19:10:58 | Deposited ₹12000.00",
+                            "2025-11-08 19:36:42 | Transferred ₹8000.0 to 1234/sam"
+                        ]
+                    }
+                }
+            }
+        };
+
+        // Current user session
+        let currentUser = null;
+
+        // DOM Elements
+        const loginContainer = document.getElementById('login-container');
+        const bankContainer = document.getElementById('bank-container');
+        const transferModal = document.getElementById('transfer-modal');
+        const alertContainer = document.getElementById('alert-container');
+
+        // Login/Register elements
+        const useridInput = document.getElementById('userid');
+        const passwordInput = document.getElementById('password');
+        const loginBtn = document.getElementById('login-btn');
+        const registerBtn = document.getElementById('register-btn');
+
+        // Bank operation elements
+        const accountNameInput = document.getElementById('account-name');
+        const accountTypeSelect = document.getElementById('account-type');
+        const amountInput = document.getElementById('amount');
+        const createAccountBtn = document.getElementById('create-account-btn');
+        const depositBtn = document.getElementById('deposit-btn');
+        const withdrawBtn = document.getElementById('withdraw-btn');
+        const transferBtn = document.getElementById('transfer-btn');
+        const balanceBtn = document.getElementById('balance-btn');
+        const statementBtn = document.getElementById('statement-btn');
+        const interestBtn = document.getElementById('interest-btn');
+        const logoutBtn = document.getElementById('logout-btn');
+
+        // Transfer modal elements
+        const senderAccountInput = document.getElementById('sender-account');
+        const receiverUseridInput = document.getElementById('receiver-userid');
+        const receiverAccountInput = document.getElementById('receiver-account');
+        const transferAmountInput = document.getElementById('transfer-amount');
+        const confirmTransferBtn = document.getElementById('confirm-transfer-btn');
+        const closeModalBtn = document.querySelector('.close');
+
+        // Utility Functions
+        function showAlert(message, type = 'info') {
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            alertContainer.appendChild(alert);
+            
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+
+        function getCurrentTimestamp() {
+            const now = new Date();
+            return now.toISOString().replace('T', ' ').substring(0, 19);
+        }
+
+        function saveData() {
+            localStorage.setItem('bankAccounts', JSON.stringify(accountsData));
+        }
+
+        function loadData() {
+            const savedData = localStorage.getItem('bankAccounts');
+            if (savedData) {
+                accountsData = JSON.parse(savedData);
+            }
+        }
+
+        // Authentication Functions
+        function login() {
+            const userid = useridInput.value.trim();
+            const password = passwordInput.value.trim();
+            
+            if (!userid || !password) {
+                showAlert('Enter UserID and Password!', 'warning');
+                return;
+            }
+            
+            // Check if user exists and password matches
+            if (!accountsData[userid]) {
+                showAlert('Incorrect UserID or Password!', 'error');
+                return;
+            }
+            
+            // Check password based on user structure
+            let passwordMatch = false;
+            if (accountsData[userid].password) {
+                passwordMatch = accountsData[userid].password === password;
+            } else if (accountsData[userid].pin) {
+                passwordMatch = accountsData[userid].pin === password;
+            }
+            
+            if (!passwordMatch) {
+                showAlert('Incorrect UserID or Password!', 'error');
+                return;
+            }
+            
+            currentUser = userid;
+            showAlert(`Welcome ${userid}!`, 'success');
+            showBankScreen();
+        }
+
+        function register() {
+            const userid = useridInput.value.trim();
+            const password = passwordInput.value.trim();
+            
+            if (!userid || !password) {
+                showAlert('Enter UserID and Password!', 'warning');
+                return;
+            }
+            
+            if (accountsData[userid]) {
+                showAlert('UserID already exists!', 'error');
+                return;
+            }
+            
+            accountsData[userid] = {
+                password: password,
+                accounts: {}
+            };
+            
+            saveData();
+            showAlert(`UserID '${userid}' registered!`, 'success');
+            useridInput.value = '';
+            passwordInput.value = '';
+        }
+
+        function logout() {
+            currentUser = null;
+            useridInput.value = '';
+            passwordInput.value = '';
+            accountNameInput.value = '';
+            amountInput.value = '';
+            showLoginScreen();
+        }
+
+        // Screen Navigation
+        function showLoginScreen() {
+            loginContainer.classList.remove('hidden');
+            bankContainer.classList.add('hidden');
+        }
+
+        function showBankScreen() {
+            loginContainer.classList.add('hidden');
+            bankContainer.classList.remove('hidden');
+        }
+
+        // Account Operations
+        function createAccount() {
+            const accountName = accountNameInput.value.trim();
+            const accountType = accountTypeSelect.value;
+            const amount = parseFloat(amountInput.value);
+            
+            if (!accountName || isNaN(amount)) {
+                showAlert('Enter account name and amount!', 'warning');
+                return;
+            }
+            
+            if (amount <= 0) {
+                showAlert('Amount must be positive!', 'error');
+                return;
+            }
+            
+            // Check if user has accounts property
+            if (!accountsData[currentUser].accounts) {
+                accountsData[currentUser].accounts = {};
+            }
+            
+            if (accountsData[currentUser].accounts[accountName]) {
+                showAlert(`Account '${accountName}' already exists!`, 'error');
+                return;
+            }
+            
+            accountsData[currentUser].accounts[accountName] = {
+                type: accountType,
+                balance: amount,
+                history: [`${getCurrentTimestamp()} | Account created with ₹${amount.toFixed(2)}`]
+            };
+            
+            saveData();
+            showAlert(`🏦 ${accountType} Account '${accountName}' created with ₹${amount.toFixed(2)}`, 'success');
+            accountNameInput.value = '';
+            amountInput.value = '';
+        }
+
+        function deposit() {
+            const accountName = accountNameInput.value.trim();
+            const amount = parseFloat(amountInput.value);
+            
+            if (!accountName || isNaN(amount)) {
+                showAlert('Enter account name and amount!', 'warning');
+                return;
+            }
+            
+            if (amount <= 0) {
+                showAlert('Deposit amount must be positive!', 'error');
+                return;
+            }
+            
+            // Check if user has accounts and the specific account
+            if (!accountsData[currentUser].accounts || !accountsData[currentUser].accounts[accountName]) {
+                showAlert(`Account '${accountName}' not found!`, 'error');
+                return;
+            }
+            
+            const account = accountsData[currentUser].accounts[accountName];
+            account.balance += amount;
+            account.history.push(`${getCurrentTimestamp()} | Deposited ₹${amount.toFixed(2)}`);
+            
+            saveData();
+            showAlert(`✅ Deposited ₹${amount.toFixed(2)}\nNew balance: ₹${account.balance.toFixed(2)}`, 'success');
+            amountInput.value = '';
+        }
+
+        function withdraw() {
+            const accountName = accountNameInput.value.trim();
+            const amount = parseFloat(amountInput.value);
+            
+            if (!accountName || isNaN(amount)) {
+                showAlert('Enter account name and amount!', 'warning');
+                return;
+            }
+            
+            if (amount <= 0) {
+                showAlert('Withdrawal amount must be positive!', 'error');
+                return;
+            }
+            
+            // Check if user has accounts and the specific account
+            if (!accountsData[currentUser].accounts || !accountsData[currentUser].accounts[accountName]) {
+                showAlert(`Account '${accountName}' not found!`, 'error');
+                return;
+            }
+            
+            const account = accountsData[currentUser].accounts[accountName];
+            
+            if (account.balance < amount) {
+                showAlert('❌ Insufficient balance!', 'error');
+                return;
+            }
+            
+            account.balance -= amount;
+            account.history.push(`${getCurrentTimestamp()} | Withdrawn ₹${amount.toFixed(2)}`);
+            
+            saveData();
+            showAlert(`💸 Withdrawn ₹${amount.toFixed(2)}\nRemaining balance: ₹${account.balance.toFixed(2)}`, 'success');
+            amountInput.value = '';
+        }
+
+        function checkBalance() {
+            const accountName = accountNameInput.value.trim();
+            
+            if (!accountName) {
+                showAlert('Enter account name!', 'warning');
+                return;
+            }
+            
+            // Check if user has accounts and the specific account
+            if (!accountsData[currentUser].accounts || !accountsData[currentUser].accounts[accountName]) {
+                showAlert(`Account '${accountName}' not found!`, 'error');
+                return;
+            }
+            
+            const account = accountsData[currentUser].accounts[accountName];
+            showAlert(`💰 Account '${accountName}' Balance: ₹${account.balance.toFixed(2)}`, 'success');
+        }
+
+        function showMiniStatement() {
+            const accountName = accountNameInput.value.trim();
+            
+            if (!accountName) {
+                showAlert('Enter account name!', 'warning');
+                return;
+            }
+            
+            // Check if user has accounts and the specific account
+            if (!accountsData[currentUser].accounts || !accountsData[currentUser].accounts[accountName]) {
+                showAlert(`Account '${accountName}' not found!`, 'error');
+                return;
+            }
+            
+            const account = accountsData[currentUser].accounts[accountName];
+            const last5 = account.history.slice(-5);
+            const statement = last5.length > 0 ? last5.join('\n') : 'No transactions yet.';
+            
+            // Create a modal to show the statement
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.display = 'flex';
+            
+            const modalContent = document.createElement('div');
+            modalContent.className = 'modal-content';
+            
+            const modalHeader = document.createElement('div');
+            modalHeader.className = 'modal-header';
+            
+            const title = document.createElement('h2');
+            title.textContent = `${accountName} - Mini Statement`;
+            
+            const closeBtn = document.createElement('span');
+            closeBtn.className = 'close';
+            closeBtn.innerHTML = '&times;';
+            closeBtn.onclick = () => modal.remove();
+            
+            modalHeader.appendChild(title);
+            modalHeader.appendChild(closeBtn);
+            
+            const statementDiv = document.createElement('div');
+            statementDiv.className = 'statement';
+            
+            last5.forEach(entry => {
+                const entryDiv = document.createElement('div');
+                entryDiv.className = 'statement-item';
+                entryDiv.textContent = entry;
+                statementDiv.appendChild(entryDiv);
+            });
+            
+            if (last5.length === 0) {
+                const noTransactions = document.createElement('div');
+                noTransactions.className = 'statement-item';
+                noTransactions.textContent = 'No transactions yet.';
+                statementDiv.appendChild(noTransactions);
+            }
+            
+            modalContent.appendChild(modalHeader);
+            modalContent.appendChild(statementDiv);
+            modal.appendChild(modalContent);
+            
+            document.body.appendChild(modal);
+            
+            // Close modal when clicking outside
+            modal.onclick = (e) => {
+                if (e.target === modal) {
+                    modal.remove();
+                }
+            };
+        }
+
+        function applyInterest() {
+            const accountName = accountNameInput.value.trim();
+            
+            if (!accountName) {
+                showAlert('Enter account name!', 'warning');
+                return;
+            }
+            
+            // Check if user has accounts and the specific account
+            if (!accountsData[currentUser].accounts || !accountsData[currentUser].accounts[accountName]) {
+                showAlert(`Account '${accountName}' not found!`, 'error');
+                return;
+            }
+            
+            const account = accountsData[currentUser].accounts[accountName];
+            
+            const interestRates = {
+                "Savings": 0.04,
+                "Fixed": 0.06,
+                "Current": 0.0
+            };
+            
+            const rate = interestRates[account.type] || 0;
+            const interest = account.balance * rate;
+            account.balance += interest;
+            account.history.push(`${getCurrentTimestamp()} | Interest added ₹${interest.toFixed(2)}`);
+            
+            saveData();
+            showAlert(`💰 Interest ₹${interest.toFixed(2)} applied. New balance: ₹${account.balance.toFixed(2)}`, 'success');
+        }
+
+        // Transfer Functions
+        function showTransferModal() {
+            transferModal.style.display = 'flex';
+            senderAccountInput.value = accountNameInput.value;
+        }
+
+        function closeTransferModal() {
+            transferModal.style.display = 'none';
+            senderAccountInput.value = '';
+            receiverUseridInput.value = '';
+            receiverAccountInput.value = '';
+            transferAmountInput.value = '';
+        }
+
+        function confirmTransfer() {
+            const senderAccount = senderAccountInput.value.trim();
+            const receiverUserid = receiverUseridInput.value.trim();
+            const receiverAccount = receiverAccountInput.value.trim();
+            const amount = parseFloat(transferAmountInput.value);
+            
+            if (!senderAccount || !receiverUserid || !receiverAccount || isNaN(amount)) {
+                showAlert('Please fill all fields!', 'error');
+                return;
+            }
+            
+            if (amount <= 0) {
+                showAlert('Transfer amount must be positive!', 'error');
+                return;
+            }
+            
+            // Check if sender account exists
+            if (!accountsData[currentUser].accounts || !accountsData[currentUser].accounts[senderAccount]) {
+                showAlert('Sender account not found!', 'error');
+                return;
+            }
+            
+            // Check if receiver exists and has the account
+            if (!accountsData[receiverUserid] || !accountsData[receiverUserid].accounts || 
+                !accountsData[receiverUserid].accounts[receiverAccount]) {
+                showAlert('Receiver account not found!', 'error');
+                return;
+            }
+            
+            const sender = accountsData[currentUser].accounts[senderAccount];
+            const receiver = accountsData[receiverUserid].accounts[receiverAccount];
+            
+            if (sender.balance < amount) {
+                showAlert('Insufficient balance!', 'error');
+                return;
+            }
+            
+            if (currentUser === receiverUserid && senderAccount === receiverAccount) {
+                showAlert('❌ Sender and receiver cannot be the same!', 'error');
+                return;
+            }
+            
+            sender.balance -= amount;
+            receiver.balance += amount;
+            
+            const timestamp = getCurrentTimestamp();
+            sender.history.push(`${timestamp} | Transferred ₹${amount.toFixed(2)} to ${receiverUserid}/${receiverAccount}`);
+            receiver.history.push(`${timestamp} | Received ₹${amount.toFixed(2)} from ${currentUser}/${senderAccount}`);
+            
+            saveData();
+            showAlert(`🔁 Transferred ₹${amount.toFixed(2)} to ${receiverUserid}/${receiverAccount}`, 'success');
+            closeTransferModal();
+        }
+
+        // Event Listeners
+        loginBtn.addEventListener('click', login);
+        registerBtn.addEventListener('click', register);
+        createAccountBtn.addEventListener('click', createAccount);
+        depositBtn.addEventListener('click', deposit);
+        withdrawBtn.addEventListener('click', withdraw);
+        transferBtn.addEventListener('click', showTransferModal);
+        balanceBtn.addEventListener('click', checkBalance);
+        statementBtn.addEventListener('click', showMiniStatement);
+        interestBtn.addEventListener('click', applyInterest);
+        logoutBtn.addEventListener('click', logout);
+        confirmTransferBtn.addEventListener('click', confirmTransfer);
+        closeModalBtn.addEventListener('click', closeTransferModal);
+
+        // Close modal when clicking outside
+        transferModal.addEventListener('click', (e) => {
+            if (e.target === transferModal) {
+                closeTransferModal();
+            }
+        });
+
+        // Allow Enter key to submit login form
+        passwordInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                login();
+            }
+        });
+
+        // Load data on startup
+        loadData();
+    </script>
+</body>
+</html>
