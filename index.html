@@ -569,6 +569,33 @@
             }
         }
 
+        function saveSession() {
+            const sessionData = {
+                currentUser: currentUser,
+                isAdmin: isAdmin
+            };
+            localStorage.setItem('sdBankSession', JSON.stringify(sessionData));
+        }
+
+        function loadSession() {
+            const savedSession = localStorage.getItem('sdBankSession');
+            if (savedSession) {
+                const sessionData = JSON.parse(savedSession);
+                currentUser = sessionData.currentUser;
+                isAdmin = sessionData.isAdmin;
+                
+                if (currentUser) {
+                    showBankScreen();
+                }
+            }
+        }
+
+        function clearSession() {
+            localStorage.removeItem('sdBankSession');
+            currentUser = null;
+            isAdmin = false;
+        }
+
         function formatCurrency(amount) {
             return '₹' + parseFloat(amount).toFixed(2);
         }
@@ -645,6 +672,9 @@
             currentUser = userid;
             isAdmin = accountsData[userid].isAdmin || false;
             
+            // Save session
+            saveSession();
+            
             showAlert(`Welcome ${userid}!`, 'success');
             showBankScreen();
         }
@@ -675,6 +705,7 @@
         }
 
         function logout() {
+            clearSession();
             currentUser = null;
             isAdmin = false;
             useridInput.value = '';
@@ -1177,8 +1208,15 @@
             });
         });
 
-        // Load data on startup
-        loadData();
+        // Initialize application
+        function initApp() {
+            // Load data and session
+            loadData();
+            loadSession();
+        }
+
+        // Load the application when the page loads
+        window.addEventListener('load', initApp);
     </script>
 </body>
 </html>
