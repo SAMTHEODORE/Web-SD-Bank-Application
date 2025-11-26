@@ -444,10 +444,20 @@
     <div id="alert-container"></div>
 
     <script>
-        // Initialize accounts data with your sample data
+        // Initialize accounts data with your sample data - ALL DATA STORED IN JAVASCRIPT
         let accountsData = {
             "dhivya": {
-                "balance": 48000.0
+                "password": "dhivya123",
+                "balance": 48000.0,
+                "accounts": {
+                    "main": {
+                        "type": "Savings",
+                        "balance": 48000.0,
+                        "history": [
+                            "2025-11-08 18:05:04 | Account created with ₹48000.00"
+                        ]
+                    }
+                }
             },
             "1234": {
                 "password": "sam",
@@ -457,17 +467,23 @@
                         "balance": 20000.0,
                         "history": [
                             "2025-11-08 18:05:04 | Account created with ₹12000.00",
-                            "2025-11-08 19:36:42 | Received ₹8000.0 from 1701/dhivya"
+                            "2025-11-08 19:36:42 | Received ₹8000.0 from dhivya/main"
                         ]
                     }
                 }
             },
             "sam": {
-                "pin": "1701",
+                "password": "1701",
                 "balance": 12000,
-                "history": [
-                    "2025-11-08 18:24:22 | Deposited ₹12000"
-                ]
+                "accounts": {
+                    "primary": {
+                        "type": "Savings",
+                        "balance": 12000,
+                        "history": [
+                            "2025-11-08 18:24:22 | Deposited ₹12000"
+                        ]
+                    }
+                }
             },
             "1701": {
                 "password": "dhivya",
@@ -656,15 +672,8 @@
                 return;
             }
             
-            // Check password based on user structure
-            let passwordMatch = false;
-            if (accountsData[userid].password) {
-                passwordMatch = accountsData[userid].password === password;
-            } else if (accountsData[userid].pin) {
-                passwordMatch = accountsData[userid].pin === password;
-            }
-            
-            if (!passwordMatch) {
+            // Check password
+            if (accountsData[userid].password !== password) {
                 showAlert('Incorrect UserID or Password!', 'error');
                 return;
             }
